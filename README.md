@@ -11,7 +11,7 @@ Cargo builds the host program and the device kernels together. During compilatio
 The project currently targets a single Blackhole P150a card on x86-64 Linux.
 
 > [!WARNING]
-> `tt-bare` requires exclusive access to `/dev/tenstorrent/0`. It controls tile resets and writes directly to L1 SRAM and GDDR6. Stop TT-NN, TT-Metalium, or any other process using the card before running. `Device::open()` checks an advisory file lock, NoC coordinate translation, and worker reset state, but it cannot prevent interference from processes that ignore the lock.
+> `tt-bare` requires exclusive access to `/dev/tenstorrent/0`. It controls tile resets and writes directly to L1 SRAM and GDDR6. Stop TT-NN, TT-Metalium, or any other process using the card before running. `Device::open()` checks an advisory file lock, NoC coordinate translation, and worker reset state, and automatically scrubs all 120 Tensix tiles, NIU counters/lanes, DRAM port configs, L1 SRAM, and application GDDR6 (~140 ms; also available via `Device::clean()`), so switching from TT-NN or TT-Metalium requires no manual card reset — but it cannot prevent interference from processes that ignore the lock.
 
 ## A first kernel
 
