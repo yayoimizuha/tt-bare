@@ -1,0 +1,32 @@
+#!/usr/bin/env bash
+# Cross-build only. Never release reset or touch the card.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+out=target/x280
+mkdir -p "$out"
+flags=(--edition=2024 --target riscv64gc-unknown-none-elf -Cpanic=abort -Ctarget-cpu=sifive-x280 -Copt-level=s -Crelocation-model=static -Clink-arg=--no-relax)
+rustc "${flags[@]}" -Clink-arg=-Tx280/monitor.ld x280/monitor.rs -o "$out/monitor.elf"
+rustc "${flags[@]}" -Clink-arg=-Tx280/monitor.ld -Clink-arg=--oformat=binary x280/monitor.rs -o "$out/monitor.bin"
+wc -c "$out/monitor.bin"
+# An X280 job shares the monitor's 4096-byte stack. The job audit
+# reserves 128 bytes. A different prologue needs a new bound.
+rustc "${flags[@]}" --emit=asm x280/monitor.rs -o "$out/monitor.s"
+awk '
+  /^monitor:/ { in_monitor=1 }
+  /^\.Lfunc_end/ { in_monitor=0 }
+  in_monitor && $2=="sp," {
+    if ($1!="addi" || $3!="sp," || $4 !~ /^-[0-9]+$/) bad=1
+    size-=$4
+  }
+  in_monitor && $1=="call" { bad=1 }
+  in_monitor && $1=="jalr" { jobs++ }
+  END {
+    if (bad || jobs!=1 || size<=0 || size>128) exit 1
+    print "monitor stack", size, "bytes within 128-byte reserve"
+  }
+' "$out/monitor.s"
+rustc "${flags[@]}" --cfg mock x280/monitor.rs -o "$out/mock"
+qemu=${QEMU_RISCV64:-qemu-riscv64}
+if ! command -v "$qemu" >/dev/null; then qemu=../x280/toolchain/usr/bin/qemu-riscv64; fi
+timeout 10 "$qemu" -cpu rv64,v=true,vlen=512,vext_spec=v1.0 "$out/mock"
+echo "QEMU mailbox checks passed (1000 jobs and 5 rejected requests)"

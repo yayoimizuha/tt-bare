@@ -1,0 +1,151 @@
+    .section .text.load_pair,"ax",@progbits
+    .align 2
+    .type load_pair, @function
+load_pair:
+    li a7,12288
+    addi a7,a7,-968
+    add a7,a3,a7
+    addi sp,sp,-80
+    slli a7,a7,2
+    li t1,45056
+    sw s0,76(sp)
+    lw s0,8(t1)
+    lw t2,0(a7)
+    bgeu a5,a6,.Lload_pair_0
+    li a7,-1431654400
+    addi a7,a7,-1365
+    mv t4,a5
+    mulhu a5,a1,a7
+    sw s1,72(sp)
+    srli s1,a5,3
+    sh1add s1,s1,s1
+    sw s3,64(sp)
+    mv s3,a6
+    slli a6,s1,2
+    srli a5,a5,2
+    sub a6,a1,a6
+    sh1add a5,a5,a5
+    sw s2,68(sp)
+    mulhu a6,a6,a7
+    mv s2,a4
+    slli a5,a5,1
+    lui a4,%hi(.LkANCHOR0)
+    sw s4,60(sp)
+    sub a5,a1,a5
+    sw s5,56(sp)
+    sh1add s1,s1,a5
+    sw s6,52(sp)
+    sw s7,48(sp)
+    sw s8,44(sp)
+    sw s9,40(sp)
+    andi a6,a6,-4
+    addi a4,a4,%lo(.LkANCHOR0)
+    li t3,16
+    li t0,1024
+    li t6,1
+    li t5,8
+    li s4,8192
+.Lload_pair_1:
+    mv t1,sp
+    mv a7,s2
+    li a5,0
+.Lload_pair_2:
+    mv s5,a1
+    mv s6,a5
+    beq a3,zero,.Lload_pair_3
+    lw s5,0(a4)
+    sw s5,0(sp)
+    lw s5,4(a4)
+    sw s5,4(sp)
+    lw s5,8(a4)
+    sw s5,8(sp)
+    lw s5,12(a4)
+    sw s5,12(sp)
+    lw s5,16(a4)
+    sw s5,16(sp)
+    lw s5,20(a4)
+    sw s5,20(sp)
+    lw s5,24(a4)
+    sw s5,24(sp)
+    lw s5,28(a4)
+    sw s5,28(sp)
+    lw s6,0(t1)
+    andi s5,a5,1
+    add s6,a6,s6
+    sh1add s5,s1,s5
+.Lload_pair_3:
+    mul s5,s5,s0
+    srli s8,s6,3
+    add s5,s5,t4
+    srli s9,s6,2
+    slli s5,s5,7
+    andi s7,s6,3
+    addi s8,s8,12
+    sh1add s7,s7,s7
+    add s6,s5,a2
+    add s8,s8,s7
+    andi s5,s9,1
+    slli s7,s6,10
+    addi s5,s5,17
+    slli s6,s8,6
+    lw s8,20(a0)
+    or s6,s6,s5
+    lw s5,0(a0)
+    slli s8,s8,10
+    add s7,s7,t2
+    sw s8,24(s5)
+    fence rw, rw
+    lw s5,0(a0)
+    lw s8,4(a0)
+    sw s7,0(s5)
+    sw zero,4(s5)
+    sw s6,8(s5)
+    sw a7,12(s5)
+    sw zero,16(s5)
+    sw s8,20(s5)
+    sw t3,28(s5)
+    sw t0,32(s5)
+    fence rw, rw
+    sw t6,64(s5)
+    addi s5,s5,64
+.Lload_pair_4:
+    lw s6,0(s5)
+    bne s6,zero,.Lload_pair_4
+    addi a5,a5,1
+    addi a7,a7,1024
+    addi t1,t1,4
+    bne a5,t5,.Lload_pair_2
+    lw s5,0(a0)
+    lw a7,20(a0)
+    lw a5,256(s5)
+    add s2,s2,s4
+    slli t1,a5,15
+    bge t1,zero,.Lload_pair_5
+    addi t1,s5,100
+.Lload_pair_6:
+    lw a5,0(t1)
+    andi a5,a5,255
+    bne a5,t3,.Lload_pair_6
+.Lload_pair_5:
+    addi s5,s5,576
+    sh2add a7,a7,s5
+.Lload_pair_7:
+    lw a5,0(a7)
+    bne a5,zero,.Lload_pair_7
+    fence rw, rw
+    addi t4,t4,1
+    bne s3,t4,.Lload_pair_1
+    lw s1,72(sp)
+    lw s2,68(sp)
+    lw s3,64(sp)
+    lw s4,60(sp)
+    lw s5,56(sp)
+    lw s6,52(sp)
+    lw s7,48(sp)
+    lw s8,44(sp)
+    lw s9,40(sp)
+.Lload_pair_0:
+    lw s0,76(sp)
+    addi sp,sp,80
+    jr ra
+    .size load_pair, .-load_pair

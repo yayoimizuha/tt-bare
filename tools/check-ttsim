@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Optional. A prebuilt, one-chip Blackhole libttsim never enters the
+# dependency graph of a normal tt-bare build. No access to /dev/tenstorrent.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+lib=${1:-../../ttsim/src/_out/release_bh/libttsim.so}
+if [[ ! -f "$lib" || $# -gt 1 ]]; then
+    echo "usage: $0 /path/to/blackhole/libttsim.so" >&2
+    exit 2
+fi
+lib=$(realpath "$lib")
+if [[ ${lib##*/} == libttsim.so ]]; then
+    dir=${lib%/*}
+else
+    dir=$(mktemp -d)
+    trap 'rm -r "$dir"' EXIT
+    ln -s "$lib" "$dir/libttsim.so"
+fi
+export LD_LIBRARY_PATH="$dir${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}"
+export CARGO_TARGET_DIR=target/ttsim
+export RUSTFLAGS="--cfg ttbare_ttsim -Lnative=$dir"
+cargo test --offline --locked --release --lib -- device::broadcast::ttsim:: --test-threads=1 --nocapture

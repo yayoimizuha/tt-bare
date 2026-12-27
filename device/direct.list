@@ -1,0 +1,9 @@
+direct/exact_round.s
+direct/compute.s
+direct/exact_gemm.s
+direct/transfer_a.s
+direct/transfer_b.s
+direct/unpack_worker.s
+direct/matrix_worker.s
+direct/sfpu_worker.s
+direct/exact_kernel_rodata.s

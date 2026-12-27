@@ -1,0 +1,68 @@
+[package]
+name = "tt-bare"
+version = "0.1.0"
+edition = "2024"
+description = "Bare-metal Rust runtime and RISC-V proc-macro compiler for Tenstorrent Blackhole P150a"
+repository = "https://github.com/yayoimizuha/tt-bare"
+license = "Apache-2.0"
+
+[lib]
+path = "native/lib.rs"
+
+[[bin]]
+name = "tt-bare"
+path = "native/main.rs"
+test = false
+
+[dependencies]
+tt-bare-macros = { path = "macros" }
+rustix = {version="1", default-features=false, features=["alloc","fs","time","mm","thread"]}
+
+[profile.release]
+panic = "abort"
+[profile.dev]
+panic = "abort"
+
+[features]
+x280 = []
+profile = []
+
+[[example]]
+name = "x280"
+required-features = ["x280"]
+
+[[example]]
+name = "x280_math"
+required-features = ["x280"]
+
+[[example]]
+name = "x280_peak"
+required-features = ["x280"]
+
+[[example]]
+name = "x280_noc"
+required-features = ["x280"]
+
+[[example]]
+name = "dispatch"
+required-features = ["x280"]
+
+[[example]]
+name = "x280_memory"
+required-features = ["x280"]
+
+[[example]]
+name = "x280_interrupt"
+required-features = ["x280"]
+
+[[example]]
+name = "refine"
+required-features = ["x280"]
+
+[[example]]
+name = "x280_tensor"
+required-features = ["x280"]
+
+[[example]]
+name = "x280_dma"
+required-features = ["x280"]

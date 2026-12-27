@@ -1,0 +1,496 @@
+    .section .text.wide_round,"ax",@progbits
+    .align 2
+    .type wide_round, @function
+wide_round:
+    lw a3,12(a0)
+    lw a7,8(a0)
+    srai a6,a3,31
+    li a0,-42954752
+    li t3,1120583680
+    addi t3,t3,344
+    xor a7,a6,a7
+    addi a0,a0,1406
+    mul t4,a7,t3
+    mulhu a5,a7,a0
+    xor a3,a3,a6
+    add t4,a5,t4
+    mul a4,a3,a0
+    mulhu a7,a7,t3
+    sltu a5,t4,a5
+    add a4,t4,a4
+    mul t1,a3,t3
+    mulhu a0,a3,a0
+    add a5,a5,a7
+    sltu a4,a4,t4
+    mulhu a3,a3,t3
+    add a4,a4,a0
+    add a5,t1,a5
+    addi sp,sp,-48
+    sltu t1,a5,t1
+    lw a0,12(a1)
+    add a5,a4,a5
+    add t1,t1,a3
+    li a7,1068
+    sltu a4,a5,a4
+    mulh a7,a0,a7
+    sw s0,44(sp)
+    sw s1,40(sp)
+    sw s2,36(sp)
+    sw s3,32(sp)
+    add a4,a4,t1
+    lw t3,4(a1)
+    lw t1,0(a1)
+    lw a3,8(a1)
+    bne a6,zero,.Lwide_round_0
+    li a1,8
+    srai t4,a7,31
+    sub a7,a1,a7
+    sub a4,a4,t4
+    sgtu a1,a7,a1
+    add a5,a7,a5
+    sltu a7,a5,a7
+    sub a4,a4,a1
+    add t4,a7,a4
+    srli a5,a5,4
+    slli a4,t4,28
+    mv a7,t3
+    add a5,a4,a5
+.Lwide_round_1:
+    li s0,-1827500032
+    addi s0,s0,-576
+    mul a4,a5,s0
+    li t2,-483684352
+    addi t2,t2,-1695
+    mulhu t3,a5,s0
+    add t1,a4,t1
+    mul a1,a5,t2
+    sltu a4,t1,a4
+    mulhu t0,a5,t2
+    srli t4,t4,4
+    add a7,a1,a7
+    mul t5,t4,t2
+    add a4,a4,t3
+    mul t3,t4,s0
+    li t6,1552576512
+    mulhu s0,t4,s0
+    addi t6,t6,-445
+    mulhu t2,t4,t2
+    add a4,a7,a4
+    mul s1,a5,t6
+    sltu a1,a7,a1
+    mulhu s3,a5,t6
+    add a1,a1,t0
+    mul t0,t4,t6
+    sltu a7,a4,a7
+    mulhu t6,t4,t6
+    add t3,a4,t3
+    add a3,s1,a3
+    add a7,a7,a1
+    li s2,64303104
+    sltu a4,t3,a4
+    add a1,a3,a7
+    addi s2,s2,502
+    sltu s1,a3,s1
+    mul a7,t4,s2
+    add a4,a4,s0
+    mul s0,a5,s2
+    sltu a3,a1,a3
+    mulhu a5,a5,s2
+    add s1,s1,s3
+    mulhu t4,t4,s2
+    add a4,a1,a4
+    sltu a1,a4,a1
+    add a3,a3,s1
+    add a4,t5,a4
+    add s1,s0,a0
+    add a3,s1,a3
+    add t2,t2,a1
+    sltu a1,a4,t5
+    add a1,a1,t2
+    add t5,t0,a3
+    sltu s0,s1,s0
+    add s0,s0,a5
+    sltu t0,t5,t0
+    sltu a3,a3,s1
+    add t5,a1,t5
+    add a3,a3,s0
+    sltu a1,t5,a1
+    srai a5,a0,31
+    add t0,t0,t6
+    add a5,a5,a3
+    add a3,a1,t0
+    add a1,a3,a5
+    sltu a3,a1,a3
+    add a1,a7,a1
+    add t4,t4,a3
+    sltu a7,a1,a7
+    srai a5,a5,31
+    add a7,a7,t4
+    add a5,a5,a7
+    sw t1,8(sp)
+    sw t3,12(sp)
+    sw t5,20(sp)
+    sw a4,16(sp)
+    sw a5,28(sp)
+    sw a1,24(sp)
+    li a3,-1
+    beq a5,a3,.Lwide_round_2
+    neg a6,a6
+.Lwide_round_3:
+    addi a2,a2,-52
+    beq a5,zero,.Lwide_round_4
+    li a1,192
+    clz a4,a5
+    sub a3,a1,a4
+    add t1,a3,a2
+    addi t1,t1,1021
+    li t3,2045
+    mv a7,a1
+    li a0,0
+    slli a1,a6,31
+    bleu t1,t3,.Lwide_round_5
+.Lwide_round_6:
+    sub a5,a7,a4
+    add a5,a5,a2
+    li a4,-1022
+    addi a5,a5,-1
+    max a5,a5,a4
+    addi t3,a5,-52
+    sub a4,t3,a2
+    ble a4,zero,.Lwide_round_7
+    addi a4,a4,-1
+    srli t5,a4,5
+    li a3,5
+    bgtu t5,a3,.Lwide_round_8
+    addi a7,sp,8
+    addi a2,t5,1
+    sh2add a6,t5,a7
+    li a3,6
+    lw t0,0(a6)
+    andi t6,a4,31
+    beq a2,a3,.Lwide_round_9
+    addi a3,t6,-32
+    sh2add a2,a2,a7
+    lw a2,0(a2)
+    blt a3,zero,.Lwide_round_10
+    srl a3,a2,a3
+    li a2,0
+.Lwide_round_11:
+    beq t6,zero,.Lwide_round_12
+    addi a4,t5,2
+    li a6,6
+    beq a4,a6,.Lwide_round_13
+    li t1,64
+    sh2add a4,a4,a7
+    sub t1,t1,t6
+    addi a6,t1,-32
+    lw a4,0(a4)
+    blt a6,zero,.Lwide_round_14
+    sll a6,a4,a6
+    li a4,0
+.Lwide_round_15:
+    or a3,a3,a4
+    or a2,a2,a6
+.Lwide_round_12:
+    srli t4,a3,1
+    slli a6,a2,31
+    andi a3,a3,1
+    srli a4,a2,1
+    add t4,a6,t4
+    beq a3,zero,.Lwide_round_16
+    andi a3,t4,1
+    beq a3,zero,.Lwide_round_17
+.Lwide_round_18:
+    addi a3,t4,1
+    sltu t4,a3,t4
+    add a4,t4,a4
+    mv t4,a3
+    j .Lwide_round_16
+.Lwide_round_19:
+    not t3,t3
+    sw t3,12(sp)
+.Lwide_round_20:
+    not a4,a4
+    sw a4,16(sp)
+.Lwide_round_21:
+    not t5,t5
+    sw t5,20(sp)
+.Lwide_round_22:
+    not a1,a1
+    sw a1,24(sp)
+    sw zero,28(sp)
+    addi a2,a2,-52
+.Lwide_round_4:
+    lw a3,24(sp)
+    li a5,4194304
+    bgeu a3,a5,.Lwide_round_23
+    clz a4,a3
+    bne a3,zero,.Lwide_round_24
+    lw a4,20(sp)
+    bne a4,zero,.Lwide_round_25
+    lw a4,16(sp)
+    bne a4,zero,.Lwide_round_26
+    lw a4,12(sp)
+    bne a4,zero,.Lwide_round_27
+    lw a5,8(sp)
+    bne a5,zero,.Lwide_round_28
+    li a0,0
+    li a1,0
+.Lwide_round_8:
+    lw s0,44(sp)
+    lw s1,40(sp)
+    lw s2,36(sp)
+    lw s3,32(sp)
+    addi sp,sp,48
+    jr ra
+.Lwide_round_0:
+    li a1,8
+    add t4,a1,a7
+    neg a7,a7
+    sgtu a1,t4,a1
+    srli a7,a7,31
+    add a5,t4,a5
+    sub a7,a7,a1
+    sltu t4,a5,t4
+    add a4,a7,a4
+    add t4,t4,a4
+    srli a5,a5,4
+    slli a4,t4,28
+    add a5,a4,a5
+    bne t1,zero,.Lwide_round_29
+    neg a7,t3
+    bne t3,zero,.Lwide_round_30
+    beq a3,zero,.Lwide_round_31
+    neg a3,a3
+    li a7,0
+.Lwide_round_32:
+    neg t1,t1
+    not a0,a0
+    j .Lwide_round_1
+.Lwide_round_23:
+    li a5,160
+    clz a4,a3
+    sub a5,a5,a4
+    add t1,a5,a2
+    addi t1,t1,1021
+    li a1,2045
+    bleu t1,a1,.Lwide_round_33
+.Lwide_round_24:
+    slli a1,a6,31
+    li a0,0
+    li a7,160
+    j .Lwide_round_6
+.Lwide_round_29:
+    not a7,t3
+.Lwide_round_30:
+    not a3,a3
+    j .Lwide_round_32
+.Lwide_round_7:
+    sub a2,a2,t3
+    addi a3,a2,-32
+    blt a3,zero,.Lwide_round_34
+    lw a4,8(sp)
+    li t4,0
+    sll a4,a4,a3
+.Lwide_round_16:
+    li a3,2097152
+    bgeu a4,a3,.Lwide_round_35
+    li a5,1048576
+    bgeu a4,a5,.Lwide_round_36
+.Lwide_round_37:
+    mv a0,t4
+    or a1,a1,a4
+    j .Lwide_round_8
+.Lwide_round_35:
+    slli a3,a4,31
+    srli t4,t4,1
+    addi t3,a5,-51
+    add t4,a3,t4
+    srli a4,a4,1
+.Lwide_round_36:
+    li a5,971
+    bgt t3,a5,.Lwide_round_38
+    slli a4,a4,12
+    srli a4,a4,12
+    addi a5,t3,1075
+    or a4,a4,a1
+    slli a5,a5,20
+    or a1,a5,a4
+.Lwide_round_39:
+    lw s0,44(sp)
+    lw s1,40(sp)
+    lw s2,36(sp)
+    lw s3,32(sp)
+    mv a0,t4
+    addi sp,sp,48
+    jr ra
+.Lwide_round_31:
+    neg a0,a0
+    li a7,0
+    j .Lwide_round_1
+.Lwide_round_5:
+    mv a4,a3
+    lw a3,24(sp)
+.Lwide_round_40:
+    addi a4,a4,-150
+    lw a7,20(sp)
+    li a1,32
+    sub a1,a1,a4
+    sll a0,a3,a1
+    srl a2,a7,a4
+    or a2,a2,a0
+    sll a5,a5,a1
+    srl a3,a3,a4
+    or a3,a3,a5
+    andi a5,a2,1
+    li a0,0
+    beq a5,zero,.Lwide_round_41
+    lw a0,16(sp)
+    lw a4,12(sp)
+    lw a5,8(sp)
+    or a0,a0,a4
+    or a0,a0,a5
+    sll a7,a7,a1
+    or a0,a0,a7
+    andi a5,a2,2
+    or a0,a0,a5
+    snez a0,a0
+.Lwide_round_41:
+    slli a5,a3,31
+    srli a2,a2,1
+    or a2,a2,a5
+    slli a6,a6,31
+    slli t1,t1,20
+    lw s0,44(sp)
+    add a0,a2,a0
+    add a5,a6,t1
+    srli a3,a3,1
+    sltu a2,a0,a2
+    add a5,a5,a3
+    lw s1,40(sp)
+    lw s2,36(sp)
+    lw s3,32(sp)
+    add a1,a2,a5
+    addi sp,sp,48
+    jr ra
+.Lwide_round_33:
+    mv a4,a5
+    li a5,0
+    j .Lwide_round_40
+.Lwide_round_2:
+    neg a5,t1
+    sw a5,8(sp)
+    addi a6,a6,1
+    bne t1,zero,.Lwide_round_19
+    neg a5,t3
+    sw a5,12(sp)
+    bne t3,zero,.Lwide_round_20
+    neg a5,a4
+    sw a5,16(sp)
+    bne a4,zero,.Lwide_round_21
+    neg a5,t5
+    sw a5,20(sp)
+    bne t5,zero,.Lwide_round_22
+    seqz a5,a1
+    neg a1,a1
+    sw a5,28(sp)
+    sw a1,24(sp)
+    j .Lwide_round_3
+.Lwide_round_38:
+    li a5,2146435072
+    or a1,a1,a5
+    j .Lwide_round_8
+.Lwide_round_34:
+    lw t4,8(sp)
+    lw a4,12(sp)
+    li a6,31
+    srli a3,t4,1
+    sub a6,a6,a2
+    srl a3,a3,a6
+    sll a4,a4,a2
+    sll t4,t4,a2
+    add a4,a3,a4
+    j .Lwide_round_16
+.Lwide_round_10:
+    li a3,31
+    sub a3,a3,t6
+    slli a4,a2,1
+    sll a4,a4,a3
+    srl a3,t0,t6
+    srl a2,a2,t6
+    add a3,a4,a3
+    j .Lwide_round_11
+.Lwide_round_9:
+    srl t4,t0,t6
+    andi a3,t4,1
+    li a4,0
+    srli t4,t4,1
+    beq a3,zero,.Lwide_round_39
+    andi a3,t4,1
+    beq a3,zero,.Lwide_round_42
+    addi t4,t4,1
+    j .Lwide_round_37
+.Lwide_round_25:
+    slli a1,a6,31
+    clz a4,a4
+    li a0,0
+    li a7,128
+    j .Lwide_round_6
+.Lwide_round_26:
+    slli a1,a6,31
+    clz a4,a4
+    li a0,0
+    li a7,96
+    j .Lwide_round_6
+.Lwide_round_27:
+    slli a1,a6,31
+    clz a4,a4
+    li a0,0
+    li a7,64
+    j .Lwide_round_6
+.Lwide_round_28:
+    lw a4,8(sp)
+    slli a1,a6,31
+    li a0,0
+    beq a4,zero,.Lwide_round_8
+    li a7,32
+    clz a4,a4
+    j .Lwide_round_6
+.Lwide_round_17:
+    beq t5,zero,.Lwide_round_43
+.Lwide_round_42:
+    li a2,0
+.Lwide_round_44:
+    addi a2,a2,1
+    lw t1,0(a7)
+    addi a6,a2,-6
+    sgtu a3,t5,a2
+    snez a6,a6
+    bne t1,zero,.Lwide_round_18
+    and a3,a3,a6
+    addi a7,a7,4
+    bne a3,zero,.Lwide_round_44
+.Lwide_round_43:
+    li a3,-1
+    sll a3,a3,t6
+    andn a3,t0,a3
+    beq a3,zero,.Lwide_round_16
+    j .Lwide_round_18
+.Lwide_round_14:
+    li t4,31
+    srli a6,a4,1
+    sub t4,t4,t1
+    sll a4,a4,t1
+    srl a6,a6,t4
+    j .Lwide_round_15
+.Lwide_round_13:
+    srli t4,a3,1
+    slli a6,a2,31
+    andi a3,a3,1
+    srli a4,a2,1
+    add t4,a6,t4
+    beq a3,zero,.Lwide_round_16
+    andi a3,t4,1
+    bne a3,zero,.Lwide_round_18
+    j .Lwide_round_42
+    .size wide_round, .-wide_round

@@ -1,0 +1,295 @@
+    .section .encoder,"ax",@progbits
+    .align 2
+    .type split_wide, @function
+split_wide:
+    SFPLOAD 2, 0, 4, 7
+    SFPLOAD 1, 32, 4, 7
+    SFPLOAD 0, 64, 4, 7
+    SFPLOADI 3, 32767, 2
+    SFPAND 3, 2, 3, 1
+    SFPSTORE 3, 96, 4, 7
+    SFPSHFT 2, 2, -15, 5
+    SFPSTORE 2, 128, 4, 7
+    SFPLOADI 2, 32767, 2
+    SFPAND 2, 1, 2, 1
+    SFPSTORE 2, 160, 4, 7
+    SFPSHFT 1, 1, -15, 5
+    SFPSTORE 1, 192, 4, 7
+    SFPLOADI 1, 16383, 2
+    SFPAND 1, 0, 1, 1
+    SFPSTORE 1, 224, 4, 7
+    SFPSHFT 0, 0, -14, 7
+    SFPSTORE 0, 256, 4, 7
+    SFPLOAD 2, 2, 4, 7
+    SFPLOAD 1, 34, 4, 7
+    SFPLOAD 0, 66, 4, 7
+    SFPLOADI 3, 32767, 2
+    SFPAND 3, 2, 3, 1
+    SFPSTORE 3, 98, 4, 7
+    SFPSHFT 2, 2, -15, 5
+    SFPSTORE 2, 130, 4, 7
+    SFPLOADI 2, 32767, 2
+    SFPAND 2, 1, 2, 1
+    SFPSTORE 2, 162, 4, 7
+    SFPSHFT 1, 1, -15, 5
+    SFPSTORE 1, 194, 4, 7
+    SFPLOADI 1, 16383, 2
+    SFPAND 1, 0, 1, 1
+    SFPSTORE 1, 226, 4, 7
+    SFPSHFT 0, 0, -14, 7
+    SFPSTORE 0, 258, 4, 7
+    SFPLOAD 2, 4, 4, 7
+    SFPLOAD 1, 36, 4, 7
+    SFPLOAD 0, 68, 4, 7
+    SFPLOADI 3, 32767, 2
+    SFPAND 3, 2, 3, 1
+    SFPSTORE 3, 100, 4, 7
+    SFPSHFT 2, 2, -15, 5
+    SFPSTORE 2, 132, 4, 7
+    SFPLOADI 2, 32767, 2
+    SFPAND 2, 1, 2, 1
+    SFPSTORE 2, 164, 4, 7
+    SFPSHFT 1, 1, -15, 5
+    SFPSTORE 1, 196, 4, 7
+    SFPLOADI 1, 16383, 2
+    SFPAND 1, 0, 1, 1
+    SFPSTORE 1, 228, 4, 7
+    SFPSHFT 0, 0, -14, 7
+    SFPSTORE 0, 260, 4, 7
+    SFPLOAD 2, 6, 4, 7
+    SFPLOAD 1, 38, 4, 7
+    SFPLOAD 0, 70, 4, 7
+    SFPLOADI 3, 32767, 2
+    SFPAND 3, 2, 3, 1
+    SFPSTORE 3, 102, 4, 7
+    SFPSHFT 2, 2, -15, 5
+    SFPSTORE 2, 134, 4, 7
+    SFPLOADI 2, 32767, 2
+    SFPAND 2, 1, 2, 1
+    SFPSTORE 2, 166, 4, 7
+    SFPSHFT 1, 1, -15, 5
+    SFPSTORE 1, 198, 4, 7
+    SFPLOADI 1, 16383, 2
+    SFPAND 1, 0, 1, 1
+    SFPSTORE 1, 230, 4, 7
+    SFPSHFT 0, 0, -14, 7
+    SFPSTORE 0, 262, 4, 7
+    SFPLOAD 2, 8, 4, 7
+    SFPLOAD 1, 40, 4, 7
+    SFPLOAD 0, 72, 4, 7
+    SFPLOADI 3, 32767, 2
+    SFPAND 3, 2, 3, 1
+    SFPSTORE 3, 104, 4, 7
+    SFPSHFT 2, 2, -15, 5
+    SFPSTORE 2, 136, 4, 7
+    SFPLOADI 2, 32767, 2
+    SFPAND 2, 1, 2, 1
+    SFPSTORE 2, 168, 4, 7
+    SFPSHFT 1, 1, -15, 5
+    SFPSTORE 1, 200, 4, 7
+    SFPLOADI 1, 16383, 2
+    SFPAND 1, 0, 1, 1
+    SFPSTORE 1, 232, 4, 7
+    SFPSHFT 0, 0, -14, 7
+    SFPSTORE 0, 264, 4, 7
+    SFPLOAD 2, 10, 4, 7
+    SFPLOAD 1, 42, 4, 7
+    SFPLOAD 0, 74, 4, 7
+    SFPLOADI 3, 32767, 2
+    SFPAND 3, 2, 3, 1
+    SFPSTORE 3, 106, 4, 7
+    SFPSHFT 2, 2, -15, 5
+    SFPSTORE 2, 138, 4, 7
+    SFPLOADI 2, 32767, 2
+    SFPAND 2, 1, 2, 1
+    SFPSTORE 2, 170, 4, 7
+    SFPSHFT 1, 1, -15, 5
+    SFPSTORE 1, 202, 4, 7
+    SFPLOADI 1, 16383, 2
+    SFPAND 1, 0, 1, 1
+    SFPSTORE 1, 234, 4, 7
+    SFPSHFT 0, 0, -14, 7
+    SFPSTORE 0, 266, 4, 7
+    SFPLOAD 2, 12, 4, 7
+    SFPLOAD 1, 44, 4, 7
+    SFPLOAD 0, 76, 4, 7
+    SFPLOADI 3, 32767, 2
+    SFPAND 3, 2, 3, 1
+    SFPSTORE 3, 108, 4, 7
+    SFPSHFT 2, 2, -15, 5
+    SFPSTORE 2, 140, 4, 7
+    SFPLOADI 2, 32767, 2
+    SFPAND 2, 1, 2, 1
+    SFPSTORE 2, 172, 4, 7
+    SFPSHFT 1, 1, -15, 5
+    SFPSTORE 1, 204, 4, 7
+    SFPLOADI 1, 16383, 2
+    SFPAND 1, 0, 1, 1
+    SFPSTORE 1, 236, 4, 7
+    SFPSHFT 0, 0, -14, 7
+    SFPSTORE 0, 268, 4, 7
+    SFPLOAD 2, 14, 4, 7
+    SFPLOAD 1, 46, 4, 7
+    SFPLOAD 0, 78, 4, 7
+    SFPLOADI 3, 32767, 2
+    SFPAND 3, 2, 3, 1
+    SFPSTORE 3, 110, 4, 7
+    SFPSHFT 2, 2, -15, 5
+    SFPSTORE 2, 142, 4, 7
+    SFPLOADI 2, 32767, 2
+    SFPAND 2, 1, 2, 1
+    SFPSTORE 2, 174, 4, 7
+    SFPSHFT 1, 1, -15, 5
+    SFPSTORE 1, 206, 4, 7
+    SFPLOADI 1, 16383, 2
+    SFPAND 1, 0, 1, 1
+    SFPSTORE 1, 238, 4, 7
+    SFPSHFT 0, 0, -14, 7
+    SFPSTORE 0, 270, 4, 7
+    SFPLOAD 2, 16, 4, 7
+    SFPLOAD 1, 48, 4, 7
+    SFPLOAD 0, 80, 4, 7
+    SFPLOADI 3, 32767, 2
+    SFPAND 3, 2, 3, 1
+    SFPSTORE 3, 112, 4, 7
+    SFPSHFT 2, 2, -15, 5
+    SFPSTORE 2, 144, 4, 7
+    SFPLOADI 2, 32767, 2
+    SFPAND 2, 1, 2, 1
+    SFPSTORE 2, 176, 4, 7
+    SFPSHFT 1, 1, -15, 5
+    SFPSTORE 1, 208, 4, 7
+    SFPLOADI 1, 16383, 2
+    SFPAND 1, 0, 1, 1
+    SFPSTORE 1, 240, 4, 7
+    SFPSHFT 0, 0, -14, 7
+    SFPSTORE 0, 272, 4, 7
+    SFPLOAD 2, 18, 4, 7
+    SFPLOAD 1, 50, 4, 7
+    SFPLOAD 0, 82, 4, 7
+    SFPLOADI 3, 32767, 2
+    SFPAND 3, 2, 3, 1
+    SFPSTORE 3, 114, 4, 7
+    SFPSHFT 2, 2, -15, 5
+    SFPSTORE 2, 146, 4, 7
+    SFPLOADI 2, 32767, 2
+    SFPAND 2, 1, 2, 1
+    SFPSTORE 2, 178, 4, 7
+    SFPSHFT 1, 1, -15, 5
+    SFPSTORE 1, 210, 4, 7
+    SFPLOADI 1, 16383, 2
+    SFPAND 1, 0, 1, 1
+    SFPSTORE 1, 242, 4, 7
+    SFPSHFT 0, 0, -14, 7
+    SFPSTORE 0, 274, 4, 7
+    SFPLOAD 2, 20, 4, 7
+    SFPLOAD 1, 52, 4, 7
+    SFPLOAD 0, 84, 4, 7
+    SFPLOADI 3, 32767, 2
+    SFPAND 3, 2, 3, 1
+    SFPSTORE 3, 116, 4, 7
+    SFPSHFT 2, 2, -15, 5
+    SFPSTORE 2, 148, 4, 7
+    SFPLOADI 2, 32767, 2
+    SFPAND 2, 1, 2, 1
+    SFPSTORE 2, 180, 4, 7
+    SFPSHFT 1, 1, -15, 5
+    SFPSTORE 1, 212, 4, 7
+    SFPLOADI 1, 16383, 2
+    SFPAND 1, 0, 1, 1
+    SFPSTORE 1, 244, 4, 7
+    SFPSHFT 0, 0, -14, 7
+    SFPSTORE 0, 276, 4, 7
+    SFPLOAD 2, 22, 4, 7
+    SFPLOAD 1, 54, 4, 7
+    SFPLOAD 0, 86, 4, 7
+    SFPLOADI 3, 32767, 2
+    SFPAND 3, 2, 3, 1
+    SFPSTORE 3, 118, 4, 7
+    SFPSHFT 2, 2, -15, 5
+    SFPSTORE 2, 150, 4, 7
+    SFPLOADI 2, 32767, 2
+    SFPAND 2, 1, 2, 1
+    SFPSTORE 2, 182, 4, 7
+    SFPSHFT 1, 1, -15, 5
+    SFPSTORE 1, 214, 4, 7
+    SFPLOADI 1, 16383, 2
+    SFPAND 1, 0, 1, 1
+    SFPSTORE 1, 246, 4, 7
+    SFPSHFT 0, 0, -14, 7
+    SFPSTORE 0, 278, 4, 7
+    SFPLOAD 2, 24, 4, 7
+    SFPLOAD 1, 56, 4, 7
+    SFPLOAD 0, 88, 4, 7
+    SFPLOADI 3, 32767, 2
+    SFPAND 3, 2, 3, 1
+    SFPSTORE 3, 120, 4, 7
+    SFPSHFT 2, 2, -15, 5
+    SFPSTORE 2, 152, 4, 7
+    SFPLOADI 2, 32767, 2
+    SFPAND 2, 1, 2, 1
+    SFPSTORE 2, 184, 4, 7
+    SFPSHFT 1, 1, -15, 5
+    SFPSTORE 1, 216, 4, 7
+    SFPLOADI 1, 16383, 2
+    SFPAND 1, 0, 1, 1
+    SFPSTORE 1, 248, 4, 7
+    SFPSHFT 0, 0, -14, 7
+    SFPSTORE 0, 280, 4, 7
+    SFPLOAD 2, 26, 4, 7
+    SFPLOAD 1, 58, 4, 7
+    SFPLOAD 0, 90, 4, 7
+    SFPLOADI 3, 32767, 2
+    SFPAND 3, 2, 3, 1
+    SFPSTORE 3, 122, 4, 7
+    SFPSHFT 2, 2, -15, 5
+    SFPSTORE 2, 154, 4, 7
+    SFPLOADI 2, 32767, 2
+    SFPAND 2, 1, 2, 1
+    SFPSTORE 2, 186, 4, 7
+    SFPSHFT 1, 1, -15, 5
+    SFPSTORE 1, 218, 4, 7
+    SFPLOADI 1, 16383, 2
+    SFPAND 1, 0, 1, 1
+    SFPSTORE 1, 250, 4, 7
+    SFPSHFT 0, 0, -14, 7
+    SFPSTORE 0, 282, 4, 7
+    SFPLOAD 2, 28, 4, 7
+    SFPLOAD 1, 60, 4, 7
+    SFPLOAD 0, 92, 4, 7
+    SFPLOADI 3, 32767, 2
+    SFPAND 3, 2, 3, 1
+    SFPSTORE 3, 124, 4, 7
+    SFPSHFT 2, 2, -15, 5
+    SFPSTORE 2, 156, 4, 7
+    SFPLOADI 2, 32767, 2
+    SFPAND 2, 1, 2, 1
+    SFPSTORE 2, 188, 4, 7
+    SFPSHFT 1, 1, -15, 5
+    SFPSTORE 1, 220, 4, 7
+    SFPLOADI 1, 16383, 2
+    SFPAND 1, 0, 1, 1
+    SFPSTORE 1, 252, 4, 7
+    SFPSHFT 0, 0, -14, 7
+    SFPSTORE 0, 284, 4, 7
+    SFPLOAD 2, 30, 4, 7
+    SFPLOAD 1, 62, 4, 7
+    SFPLOAD 0, 94, 4, 7
+    SFPLOADI 3, 32767, 2
+    SFPAND 3, 2, 3, 1
+    SFPSTORE 3, 126, 4, 7
+    SFPSHFT 2, 2, -15, 5
+    SFPSTORE 2, 158, 4, 7
+    SFPLOADI 2, 32767, 2
+    SFPAND 2, 1, 2, 1
+    SFPSTORE 2, 190, 4, 7
+    SFPSHFT 1, 1, -15, 5
+    SFPSTORE 1, 222, 4, 7
+    SFPLOADI 1, 16383, 2
+    SFPAND 1, 0, 1, 1
+    SFPSTORE 1, 254, 4, 7
+    SFPSHFT 0, 0, -14, 7
+    SFPSTORE 0, 286, 4, 7
+    tensix 0xa2960800
+    ret
+    .size split_wide, .-split_wide

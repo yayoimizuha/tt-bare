@@ -1,0 +1,10 @@
+[package]
+name = "tt-bare-macros"
+version = "0.1.0"
+edition = "2024"
+description = "Procedural macros and RV32/RV64 device cross-compiler for tt-bare"
+repository = "https://github.com/yayoimizuha/tt-bare"
+license = "Apache-2.0"
+
+[lib]
+proc-macro = true

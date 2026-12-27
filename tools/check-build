@@ -1,0 +1,26 @@
+#!/bin/bash
+# Run from tt-bare after cargo fetch. No C/C++ compiler or SFPI in the build PATH.
+set -euo pipefail
+tmp=$(mktemp -d)
+trap 'rm -r "$tmp"' EXIT
+mkdir "$tmp/bin"
+for tool in rustc cargo rustdoc; do
+    ln -s "$(rustup which "$tool")" "$tmp/bin/$tool"
+done
+features=()
+if [[ ${1:-} == --profile ]]; then
+    features=(--features profile)
+elif [[ $# != 0 ]]; then
+    echo "usage: $0 [--profile]" >&2
+    exit 2
+fi
+PATH="$tmp/bin" CARGO_TARGET_DIR="$tmp/target" cargo build --offline --locked --release "${features[@]}"
+exe="$tmp/target/release/tt-bare"
+if readelf -l "$exe" | grep 'INTERP'; then exit 1; fi
+if readelf -d "$exe" | grep 'NEEDED'; then exit 1; fi
+sums=("$PWD/device/SHA256SUMS" "$PWD/device/SHA256EXTRA" "$PWD/device/SHA256REUSE" "$PWD/device/SHA256DIRECT")
+if [[ ${1:-} == --profile ]]; then
+    sums+=("$PWD/device/SHA256PROFILE")
+fi
+image=$(find "$tmp/target/release/build" -name '0-192.bin' -print -quit)
+(cd "$(dirname "$image")" && sha256sum --check "${sums[@]}")

@@ -1,0 +1,107 @@
+#!/usr/bin/env bash
+# Host-only compile tests. Deliberately invalid programs are never run.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+repo=$PWD
+dir=$(mktemp -d)
+trap 'rm -r "$dir"' EXIT
+mkdir "$dir/src" "$dir/helpers"
+export CARGO_TARGET_DIR="$dir/target"
+export TT_BARE_CACHE_DIR="$dir/cache"
+export TT_BARE_EMIT_DIR="$dir/emit"
+unset TT_BARE_NO_CACHE
+printf '[package]\nname="deviceaudit"\nversion="0.0.0"\nedition="2024"\n[dependencies]\ntt-bare={path="%s",features=["x280"]}\n' "$repo" >"$dir/Cargo.toml"
+touch "$dir/src/lib.rs"
+cargo generate-lockfile --offline --manifest-path "$dir/Cargo.toml"
+cargo_test_image() {
+    cargo check --locked --offline --release --manifest-path "$dir/Cargo.toml" 2>"$dir/err"
+}
+require_success() {
+    cargo_test_image || { cat "$dir/err"; exit 1; }
+}
+require_rejected() {
+    printf '%s\n' "$1" > "$dir/src/lib.rs"
+    if cargo_test_image; then
+        echo "unexpectedly accepted $1" >&2
+        exit 1
+    fi
+    grep -F "$2" "$dir/err" || { cat "$dir/err"; exit 1; }
+}
+cat > "$dir/src/lib.rs" <<'RS'
+#[tt_bare::kernel(zba_zbb, module="helpers/bits.rs", module="helpers/adjust.rs")]
+pub fn rotate(tile:u32,hart:u32,x:u32)->u32{adjust::apply(tile^x).rotate_left(hart)}
+#[tt_bare::tile(module = "helpers/bits.rs")]
+mod roles {
+    #[trisc1] fn deep(_:u32,_:u32)->u32{
+        sfpu!(4,load(0)+(load(2)+(load(4)+(load(6)+(load(8)+(load(10)+(load(12)+(load(14)+load(16)))))))));
+        sfpu_loop!{let a=load_bits(0);let b=load_bits(2);auto(33,31){b=a^b;};store(4,b);}
+        0
+    }
+    #[trisc2] fn example(tile:u32,x:u32)->u32{
+        let mut out=[0;33];
+        rvv!(add,auto,&[tile;33],&[x;33],&mut out);
+        bits::fold([out[0],out[32]])
+    }
+}
+#[tt_bare::x280(scalar,module="helpers/bits.rs")]
+pub fn scalar(x:u64)->u64{bits::fold([x,x.wrapping_add(1)])}
+#[tt_bare::kernel]
+pub fn indirect(_:u32,_:u32,x:u32)->u32{
+    fn helper(x:u32)->u32{!x}
+    let p:fn(u32)->u32=core::hint::black_box(helper as fn(u32)->u32);
+    p(x)
+}
+RS
+printf '%s\n' 'pub(super) fn fold<T:core::ops::BitXor<Output=T>>([x,y]:[T;2])->T{x^y}' >"$dir/helpers/bits.rs"
+printf '%s\n' 'pub(super) fn apply(x:u32)->u32{super::bits::fold([x,100])}' >"$dir/helpers/adjust.rs"
+require_success
+cd "$dir/emit"
+for name in rotate roles scalar indirect; do
+    for ext in bin s elf rs ld map report; do test -s "$name.$ext"; done
+    test -f "$name.regalloc"
+    grep -q 'cache_hit=false' "$name.report"
+    grep -q 'llvm_regalloc_function_remarks' "$name.report"
+done
+grep -q 'core=BRISC analysis=direct' rotate.report
+grep -q 'core=X280 analysis=direct' scalar.report
+grep -q 'analysis=unverified' indirect.report
+grep -q 'indirect transfer' indirect.report
+grep -Fq '+zba,+zbb' rotate.report
+grep -Fq 'generic-rv64' scalar.report
+cp rotate.bin before.bin
+printf '\n' >> "$dir/src/lib.rs"
+require_success
+grep -q 'cache_hit=true' rotate.report
+cmp before.bin rotate.bin
+printf '%s\n' 'pub(super) fn apply(x:u32)->u32{super::bits::fold([x,101])}' >"$dir/helpers/adjust.rs"
+require_success
+grep -q 'cache_hit=false' rotate.report
+grep -q 'cache_hit=true' scalar.report
+! cmp -s before.bin rotate.bin || exit 1
+printf 'two modules, generic helpers, direct and indirect calls, cache hits and dependency changes checked\n'
+key=$(sed -n 's/^cache_key=//p' rotate.report)
+cp rotate.bin after.bin
+printf 'corruption' >> "$dir/cache/$key/device.elf"
+printf '\n' >> "$dir/src/lib.rs"
+require_success
+grep -q 'cache_hit=false' rotate.report
+cmp after.bin rotate.bin
+printf '\n' >> "$dir/src/lib.rs"
+require_success
+grep -q 'cache_hit=true' rotate.report
+cmp after.bin rotate.bin
+printf 'corrupted cached ELF regenerated\n'
+require_rejected '#[tt_bare::kernel] fn a(_:u32,_:u32,x:u32)->u32{unsafe{core::arch::asm!(".4byte 0xffffffff")};x}' 'unsupported instruction'
+require_rejected '#[tt_bare::kernel] fn a(_:u32,_:u32,x:u32)->u32{unsafe{core::arch::asm!(".4byte 0x1000202f")};x}' 'no LR/SC'
+require_rejected '#[tt_bare::kernel] fn a(_:u32,_:u32,x:u32)->u32{unsafe{core::arch::asm!(".4byte 0x18000053")};x}' 'no floating division'
+require_rejected '#[tt_bare::kernel] fn a(_:u32,h:u32,x:u32)->u32{if h==2{unsafe{core::arch::asm!(".4byte 0x01007057")}}x}' 'vector instructions require TRISC2'
+require_rejected '#[tt_bare::kernel] fn a(_:u32,h:u32,x:u32)->u32{if h==4{unsafe{core::arch::asm!(".4byte 0x82002057")}}x}' 'TRISC2 does not implement vector division'
+require_rejected '#[tt_bare::kernel] fn a(_:u32,h:u32,x:u32)->u32{if h==4{unsafe{core::arch::asm!(".4byte 0x01807057")}}x}' 'unsupported vector element width'
+require_rejected '#[tt_bare::kernel] fn a(_:u32,_:u32,x:u32)->u32{unsafe{core::arch::asm!(".4byte 0xc0102073")};x}' 'CSR not implemented'
+require_rejected '#[tt_bare::kernel] fn a(_:u32,_:u32,x:u32)->u32{let a=[x;2048];core::hint::black_box(&a)[0]}' 'stack exceeds'
+require_rejected '#[tt_bare::x280] fn a(x:u64)->u64{let a=[x;1024];core::hint::black_box(&a)[0]}' 'stack exceeds'
+require_rejected '#[tt_bare::kernel] fn a(_:u32,_:u32,x:u32)->u32{static A:[u32;12000]=[1;12000];core::hint::black_box(&A)[x as usize]}' 'overlaps the launch mailbox'
+require_rejected '#[tt_bare::x280] fn a(x:u64)->u64{static A:[u64;5000]=[1;5000];core::hint::black_box(&A)[x as usize]}' 'overlaps shared data'
+require_rejected '#[tt_bare::kernel(module="missing.rs")] fn a(_:u32,_:u32,x:u32)->u32{x}' 'missing.rs'
+require_rejected '#[tt_bare::kernel(module="helpers/bits.rs",module="helpers/bits.rs")] fn a(_:u32,_:u32,x:u32)->u32{x}' 'duplicate device module'
+echo "device compiler tests passed"

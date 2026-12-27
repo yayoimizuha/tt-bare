@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Require specific diagnostics, not merely a nonzero rustc exit.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+dir=$(mktemp -d)
+trap 'rm -r "$dir"' EXIT
+mkdir "$dir/src"
+printf '[package]\nname="rejected"\nversion="0.0.0"\nedition="2024"\n[dependencies]\ntt-bare={path="%s"}\n' "$PWD" >"$dir/Cargo.toml"
+touch "$dir/src/lib.rs"
+cargo generate-lockfile --offline --manifest-path "$dir/Cargo.toml"
+check_rejected() {
+    printf '#[tt_bare::tile] mod rejected { %s }\n' "$1" > "$dir/src/lib.rs"
+    if cargo check --locked --offline --release --manifest-path "$dir/Cargo.toml" 2>"$dir/err"; then
+        echo "unexpectedly accepted $1" >&2
+        exit 1
+    fi
+    grep -F "$2" "$dir/err" || { cat "$dir/err"; exit 1; }
+}
+check_rejected '#[ncrisc] fn f(t:u32,x:u32)->u32{sfpu!(0,load(2));0}' 'sfpu! requires'
+check_rejected '#[trisc1] fn f(t:u32,x:u32)->u32{rvv_add!([x;4],[t;4]);0}' 'rvv_add! requires'
+check_rejected '#[trisc1] fn f(t:u32,x:u32)->u32{sfpu!(0,load(3));0}' 'expected even FP32'
+check_rejected '#[trisc1] fn f(t:u32,x:u32)->u32{sfpu!(512,load(2));0}' 'expected even FP32'
+check_rejected '#[trisc1] fn f(t:u32,x:u32)->u32{sfpu_unoptimized!(4,load(0)+(load(2)+(load(4)+(load(6)+(load(8)+(load(10)+(load(12)+(load(14)+load(16)))))))));0}' 'more than eight LRegs'
+check_rejected '#[trisc1] fn f(t:u32,x:u32)->u32{sfpu!(0,load(0)+load_bits(2));0}' 'mixed SFPU operand types'
+check_rejected '#[trisc1] fn f(t:u32,x:u32)->u32{sfpu!{let x:Sfpu<u32>=load(0);store(0,x);}0}' 'binding type does not match'
+check_rejected '#[trisc1] fn f(t:u32,x:u32)->u32{sfpu!{store(2,load(0));store(2,load(4));}0}' 'duplicate SFPU destination'
+check_rejected '#[trisc1] fn f(t:u32,x:u32)->u32{sfpu!(2,shr(load_bits(0),32));0}' 'shift requires u32'
+check_rejected '#[trisc1] fn f(t:u32,x:u32)->u32{sfpu!(0,select(load_bits(2),load(4),load(6)));0}' 'unsupported SFPU operation select'
+check_rejected '#[brisc] fn f(t:u32,x:u32)->u32{0} #[brisc] fn g(t:u32,x:u32)->u32{1}' 'duplicate tile role'
+check_rejected '#[trisc1] fn f(t:u32,x:u32)->u32{sfpu_loop!{let a=load(0);mop(1025){a=a+a;};store(4,a);}0}' 'count must be 2..1024'
+check_rejected '#[trisc1] fn f(t:u32,x:u32)->u32{sfpu_loop!{let a=load(0);replay(5){a=a+a+a;};store(4,a);}0}' 'type-preserving operation'
+check_rejected '#[trisc1] fn f(t:u32,x:u32)->u32{sfpu_loop!{let a=load_bits(0);let b=load_bits(2);replay(8){b=b-a;};store(4,b);}0}' 'in-place SFPU destination'
+check_rejected '#[trisc1] fn f(t:u32,x:u32)->u32{sfpu_loop!{let a=load(0);unroll(2){a=a+a;a=a+a;a=a+a;a=a+a;a=a+a;a=a+a;a=a+a;a=a+a;a=a+a;a=a+a;a=a+a;a=a+a;a=a+a;a=a+a;a=a+a;a=a+a;a=a+a;};store(4,a);}0}' 'loop body exceeds 32'
+check_rejected '#[brisc] fn f(t:u32,x:u32)->u32{rvv!(add,m1,&[],&[],&mut []);0}' 'rvv! requires TRISC2'
+check_rejected '#[trisc2] fn f(t:u32,x:u32)->u32{rvv!(add,m16,&[],&[],&mut []);0}' 'TRISC2 LMUL must be'
+check_rejected '#[trisc2] fn f(t:u32,x:u32)->u32{rvv!(div,m4,&[],&[],&mut []);0}' 'unsupported TRISC2 vector operation'
+check_rejected '#[trisc1] fn f(t:u32,x:u32)->u32{sfpu_loop!{let a=load(0);replay(12,31){a=a+a;};store(4,a);}0}' 'REPLAY span is out of range'
+check_rejected '#[trisc1] fn f(t:u32,x:u32)->u32{unsafe{tensix_repeat!(mop(4),[0x04000010]);}0}' 'nested REPLAY'
+check_rejected '#[trisc0] fn f(t:u32,x:u32)->u32{unsafe{tensix_repeat!(auto(4),[0x01800000]);}0}' 'nested REPLAY'
+check_rejected '#[trisc2] fn f(t:u32,x:u32)->u32{unsafe{tensix_repeat!(replay(4,32),[0x02000000]);}0}' 'invalid REPLAY span'
+check_rejected '#[brisc] fn f(t:u32,x:u32)->u32{unsafe{tensix_repeat!(mop(4),[0x02000000]);}0}' 'MOP requires a TRISC'
+check_rejected '#[ncrisc] fn f(t:u32,x:u32)->u32{unsafe{tensix_repeat!(replay(4),[0x02000000]);}0}' 'NCRISC has no Tensix instruction port'
+check_rejected '#[trisc1] fn f(t:u32,x:u32)->u32{tensix_repeat!(auto(4),[0x02000000]);0}' 'use of inline assembly is unsafe'
+check_rejected '#[trisc1] fn f(t:u32,x:u32)->u32{sfpu!(0,shl(load(0),0));0}' 'shift requires u32'
