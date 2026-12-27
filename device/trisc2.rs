@@ -92,21 +92,20 @@ pub mod rvv {
     ///
     /// # Safety
     /// `ptr` must be 4-byte aligned and address `len` writable words, `len <= 16`.
-    #[inline(always)]
-    pub unsafe fn fill_face(ptr: u32, bits: u32, len: u32) {
-        let prefix = (ptr.wrapping_neg() / 4 & 3).min(len);
+    #[inline(never)]
+    pub unsafe fn fill_face(mut ptr: u32, bits: u32, mut len: u32) {
         unsafe {
-            for k in 0..prefix {
-                ((ptr + k * 4) as *mut u32).write_volatile(bits);
+            while len != 0 && ptr & 15 != 0 {
+                (ptr as *mut u32).write_volatile(bits);
+                ptr += 4;
+                len -= 1;
             }
-            let rem = len - prefix;
-            if rem != 0 {
-                let aligned = ptr + prefix * 4;
+            if len != 0 {
                 core::arch::asm!(
                     ".option push",".option arch,+zve32x",
                     "vsetvli zero,{len},e32,m4,ta,ma",
                     "vmv.v.x v4,{bits}","vse32.v v4,({ptr})",".option pop",
-                    len=in(reg)rem,bits=in(reg)bits,ptr=in(reg)aligned);
+                    len=in(reg)len,bits=in(reg)bits,ptr=in(reg)ptr);
             }
         }
     }
