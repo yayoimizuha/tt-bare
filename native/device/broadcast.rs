@@ -315,6 +315,21 @@ impl Broadcast {
         let freed = self.resets.trim(fd, used)?;
         Ok(self.payloads.trim(fd, if self.bulk { used } else { 0 })? || freed)
     }
+    pub(super) fn reset(&mut self, fd: &File) -> Result<()> {
+        let (enabled, automatic, scan, arguments) =
+            (self.enabled, self.automatic, self.scan, self.arguments);
+        self.l1.free(fd)?;
+        self.resets.trim(fd, 0)?;
+        self.payloads.trim(fd, 0)?;
+        *self = Self {
+            enabled,
+            automatic,
+            scan,
+            arguments,
+            ..Self::default()
+        };
+        Ok(())
+    }
     pub(super) fn control(&self, addr: usize, value: u32) {
         debug_assert!(self.target.is_some() && (RESET..=RESET + 0x8c).contains(&addr));
         for g in &self.resets.0[..self.count] {

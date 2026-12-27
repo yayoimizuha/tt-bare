@@ -208,7 +208,7 @@ fn reject_bad_mask() -> Result<()> {
         assert!(err.to_string().contains("status 0x2"), "{err}");
         assert!(d.healthy().is_err());
         drop(d);
-        let mut reopened = Device::open()?;
+        let mut reopened = Device::open_uncleaned()?;
         reopened.verify_idle(selected)?;
         let mut got = [0u32; 16];
         reopened.burst(tile(peer), completion::command::DESCRIPTOR, &mut got)?;

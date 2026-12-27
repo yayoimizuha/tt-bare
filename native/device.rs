@@ -254,8 +254,8 @@ pub struct LaunchStats {
     pub code: Duration,
     pub arguments: Duration,
 }
+mod clean;
 mod gddr;
-mod niu;
 mod peer;
 mod probe;
 mod rows;
@@ -395,6 +395,13 @@ impl Device {
     /// Keep Tensix, PHY and L2CPU enabled. Only the AI clock request
     /// changes. Verify actual frequency with telemetry().
     pub fn open_with_clock(clock: AiClock) -> Result<Self> {
+        Self::open_inner(clock, true)
+    }
+    #[cfg(test)]
+    pub(super) fn open_uncleaned() -> Result<Self> {
+        Self::open_inner(AiClock::Maximum, false)
+    }
+    fn open_inner(clock: AiClock, clean: bool) -> Result<Self> {
         if let Some(pci) = PciState::lost() {
             return Err(Error::other(pci.describe()));
         }
@@ -469,7 +476,9 @@ impl Device {
             }
         }
         card.x280_busy = card.x280_active()?;
-        card.normalize_boot_id()?;
+        if clean {
+            card.clean_all()?;
+        }
         Ok(card)
     }
     fn mailbox_word(&mut self, index: usize, addr: usize) -> Result<*mut u32> {

@@ -40,6 +40,9 @@ impl Pinned {
     fn len(&self) -> usize {
         self.occupied.count_ones() as usize
     }
+    pub(super) fn limit(&self) -> usize {
+        self.limit
+    }
     fn resize(&mut self, fd: &File, limit: usize, running: bool) -> Result<()> {
         if limit > TILES || running {
             return Err(Error::other("invalid window limit or active program"));
